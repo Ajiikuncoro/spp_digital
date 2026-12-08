@@ -366,34 +366,6 @@ spp_render_header('Dashboard Wali Murid');
 
     <a href="tagihan_wali.php" class="btn btn-spp-primary w-100 py-2 mb-4">Bayar Tagihan Sekarang</a>
 
-    <h6 class="fw-bold mb-2">Menu Pintas</h6>
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <a href="tagihan_wali.php" class="spp-card p-3 d-block text-decoration-none text-dark h-100">
-                <div class="fw-bold small mb-1">Detail Tagihan</div>
-                <div class="small text-muted">Breakdown pos iuran</div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="tagihan_wali.php#metode" class="spp-card p-3 d-block text-decoration-none text-dark h-100">
-                <div class="fw-bold small mb-1">Pilih Metode</div>
-                <div class="small text-muted">VA, QRIS &amp; E-Wallet</div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="riwayat.php" class="spp-card p-3 d-block text-decoration-none text-dark h-100">
-                <div class="fw-bold small mb-1">Riwayat Transaksi</div>
-                <div class="small text-muted">Arsip kuitansi digital</div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="notifikasi.php" class="spp-card p-3 d-block text-decoration-none text-dark h-100">
-                <div class="fw-bold small mb-1">Notifikasi (<?php echo $unreadNotif; ?>)</div>
-                <div class="small text-muted">Pengingat jatuh tempo</div>
-            </a>
-        </div>
-    </div>
-
     <div class="spp-card p-3">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="fw-bold mb-0">Riwayat Pembayaran Terakhir</h6>
