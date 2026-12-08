@@ -34,10 +34,10 @@ if (isset($_GET['edit']) && $_GET['edit'] !== '') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // INSERT
     if (isset($_POST['tambah'])) {
-        $nis      = trim($_POST['nis']);
-        $nama     = trim($_POST['nama_siswa']);
-        $jk       = $_POST['jenis_kelamin'];
-        $id_kelas = (int) $_POST['id_kelas'];
+        $nis      = trim($_POST['nis'] ?? '');
+        $nama     = trim($_POST['nama_siswa'] ?? '');
+        $jk       = $_POST['jenis_kelamin'] ?? '';
+        $id_kelas = (int) ($_POST['id_kelas'] ?? 0);
 
         if ($nis === "" || $nama === "" || !in_array($jk, ['L', 'P']) || $id_kelas <= 0) {
             $pesan = "Semua kolom wajib diisi.";
@@ -56,10 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // UPDATE
     if (isset($_POST['update'])) {
-        $nis      = trim($_POST['nis']);
-        $nama     = trim($_POST['nama_siswa']);
-        $jk       = $_POST['jenis_kelamin'];
-        $id_kelas = (int) $_POST['id_kelas'];
+        $nis      = trim($_POST['nis'] ?? '');
+        $nama     = trim($_POST['nama_siswa'] ?? '');
+        $jk       = $_POST['jenis_kelamin'] ?? '';
+        $id_kelas = (int) ($_POST['id_kelas'] ?? 0);
 
         if ($nis === "" || $nama === "" || !in_array($jk, ['L', 'P']) || $id_kelas <= 0) {
             $pesan = "Semua kolom wajib diisi.";
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // DELETE (tagihan milik siswa ikut terhapus)
     if (isset($_POST['hapus'])) {
-        $nis = $_POST['nis'];
+        $nis = trim($_POST['nis'] ?? '');
         $stmt = mysqli_prepare($koneksi, "DELETE FROM siswa WHERE nis = ?");
         mysqli_stmt_bind_param($stmt, "s", $nis);
         if (mysqli_stmt_execute($stmt)) {
@@ -101,19 +101,19 @@ include 'header_admin.php';
 ?>
 
 <?php if (count($daftar_kelas) == 0) { ?>
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-danger rounded-3" role="alert">
         Belum ada data kelas. Tambahkan dulu di menu <a href="kelas.php" class="alert-link">Data Kelas</a>.
     </div>
 <?php } elseif ($edit_data) { ?>
-<div class="card mb-4">
-    <div class="card-body form-tambah">
-        <h5 class="card-title mb-3">Edit Siswa</h5>
+<div class="card card-spp mb-4">
+    <div class="card-body p-4 form-tambah">
+        <h5 class="card-title fw-semibold mb-3">Edit Siswa</h5>
         <form method="POST" class="row g-2 align-items-center">
             <div class="col-md-2">
                 <input type="text" name="nis" class="form-control" value="<?php echo htmlspecialchars($edit_data['nis']); ?>" readonly required>
             </div>
             <div class="col-md-3">
-                <input type="text" name="nama_siswa" class="form-control" placeholder="Nama siswa" value="<?php echo htmlspecialchars($edit_data['nama_siswa']); ?>" required>
+                <input type="text" name="nama_siswa" class="form-control" placeholder="Nama siswa" value="<?php echo htmlspecialchars($edit_data['nama_siswa']); ?>" maxlength="100" required>
             </div>
             <div class="col-md-2">
                 <select name="jenis_kelamin" class="form-select" required>
@@ -131,22 +131,22 @@ include 'header_admin.php';
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="submit" name="update" class="btn btn-primary btn-sm">Update</button>
-                <a href="siswa.php" class="btn btn-secondary btn-sm">Batal</a>
+                <button type="submit" name="update" class="btn btn-spp-simpan btn-sm px-2">Update</button>
+                <a href="siswa.php" class="btn btn-outline-secondary btn-sm rounded-2 px-2">Batal</a>
             </div>
         </form>
     </div>
 </div>
 <?php } else { ?>
-<div class="card mb-4">
-    <div class="card-body form-tambah">
-        <h5 class="card-title mb-3">Tambah Siswa</h5>
+<div class="card card-spp mb-4">
+    <div class="card-body p-4 form-tambah">
+        <h5 class="card-title fw-semibold mb-3">Tambah Siswa</h5>
         <form method="POST" class="row g-2 align-items-center">
             <div class="col-md-2">
-                <input type="text" name="nis" class="form-control" placeholder="NIS" required>
+                <input type="text" name="nis" class="form-control" placeholder="NIS" maxlength="20" required>
             </div>
             <div class="col-md-3">
-                <input type="text" name="nama_siswa" class="form-control" placeholder="Nama siswa" required>
+                <input type="text" name="nama_siswa" class="form-control" placeholder="Nama siswa" maxlength="100" required>
             </div>
             <div class="col-md-2">
                 <select name="jenis_kelamin" class="form-select" required>
@@ -162,45 +162,52 @@ include 'header_admin.php';
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" name="tambah" class="btn btn-primary w-100">Simpan</button>
+                <button type="submit" name="tambah" class="btn btn-spp-simpan w-100">Simpan</button>
             </div>
         </form>
     </div>
 </div>
 <?php } ?>
 
-<div class="table-responsive">
-    <table class="table table-bordered table-striped table-hover align-middle data">
-        <thead class="table-light">
-            <tr>
-                <th>No</th>
-                <th>NIS</th>
-                <th>Nama Siswa</th>
-                <th>JK</th>
-                <th>Kelas</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-        <?php $no = 1; while ($r = mysqli_fetch_assoc($data)) { ?>
-        <tr>
-            <td><?php echo $no++; ?></td>
-            <td><?php echo htmlspecialchars($r['nis']); ?></td>
-            <td><?php echo htmlspecialchars($r['nama_siswa']); ?></td>
-            <td><?php echo htmlspecialchars($r['jenis_kelamin']); ?></td>
-            <td><?php echo htmlspecialchars($r['nama_kelas']); ?></td>
-            <td>
-                <a href="siswa.php?edit=<?php echo urlencode($r['nis']); ?>" class="btn btn-warning btn-sm">Edit</a>
-                <form method="POST" class="d-inline" onsubmit="return confirm('Hapus siswa ini beserta tagihannya?')">
-                    <input type="hidden" name="nis" value="<?php echo htmlspecialchars($r['nis']); ?>">
-                    <button class="btn btn-danger btn-sm" type="submit" name="hapus">Hapus</button>
-                </form>
-            </td>
-        </tr>
-        <?php } ?>
-        <?php if ($no == 1) { ?><tr><td colspan="6" class="text-center">Belum ada data siswa.</td></tr><?php } ?>
-        </tbody>
-    </table>
+<div class="card card-spp">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover align-middle mb-0 data table-spp">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">No</th>
+                        <th>NIS</th>
+                        <th>Nama Siswa</th>
+                        <th style="width: 80px;">JK</th>
+                        <th>Kelas</th>
+                        <th style="width: 170px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php $no = 1; while ($r = mysqli_fetch_assoc($data)) { ?>
+                <tr>
+                    <td><?php echo $no++; ?></td>
+                    <td><?php echo htmlspecialchars($r['nis']); ?></td>
+                    <td><?php echo htmlspecialchars($r['nama_siswa']); ?></td>
+                    <td><?php echo htmlspecialchars($r['jenis_kelamin']); ?></td>
+                    <td><?php echo htmlspecialchars($r['nama_kelas']); ?></td>
+                    <td>
+                        <a href="siswa.php?edit=<?php echo urlencode($r['nis']); ?>" class="btn btn-warning btn-sm rounded-2">Edit</a>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Hapus siswa ini beserta tagihannya?')">
+                            <input type="hidden" name="nis" value="<?php echo htmlspecialchars($r['nis']); ?>">
+                            <button class="btn btn-danger btn-sm rounded-2" type="submit" name="hapus">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                <?php } ?>
+                <?php if ($no == 1) { ?><tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data siswa.</td></tr><?php } ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</main>
 </div>
 </div>
 </body>
